@@ -1,0 +1,22 @@
+---
+interface Props {
+  /** Visual variant of the stripe. */
+  variant?: 'default' | 'split' | 'sm';
+  /** Additional CSS classes. */
+  class?: string;
+}
+
+const { variant = 'default', class: extraClass } = Astro.props;
+
+const classMap: Record<string, string> = {
+  default: 'noren-stripe',
+  split:   'noren-stripe noren-stripe--split',
+  sm:      'noren-stripe noren-stripe--sm',
+};
+---
+
+<div
+  class:list={[classMap[variant] ?? 'noren-stripe', extraClass]}
+  aria-hidden="true"
+  data-noren-stripe
+></div>

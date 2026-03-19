@@ -1,0 +1,193 @@
+---
+interface NavLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  siteName?: string;
+  links?: NavLink[];
+  /** True when the page hero is directly below the nav (indigo bg). */
+  heroNav?: boolean;
+}
+
+const {
+  siteName = '暖簾 Noren',
+  links = [],
+  heroNav = false,
+} = Astro.props;
+
+const currentPath = normalizePath(Astro.url.pathname);
+
+function withBase(href: string): string {
+  if (/^(?:[a-z]+:)?\/\//i.test(href) || href.startsWith('#')) return href;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return href === '/' ? `${base}/` : `${base}/${href.replace(/^\//, '')}`;
+}
+
+function normalizePath(path: string): string {
+  if (!path || path === '/') return '/';
+  return path.replace(/\/+$/, '') || '/';
+}
+
+function isActive(href: string): boolean {
+  const target = normalizePath(href);
+  if (target === '/') return currentPath === '/';
+  return currentPath === target || currentPath.startsWith(`${target}/`);
+}
+---
+
+<nav class:list={['site-nav', heroNav && 'site-nav--over-hero']} id="site-nav" aria-label="Main navigation">
+  <div class="container mx-auto flex h-16 items-center justify-between gap-6 px-6 lg:px-8">
+
+    <!-- Brand -->
+    <a href={withBase('/')} class="nav-brand" aria-label={`${siteName} — home`}>
+      <span aria-hidden="true" class="font-jp text-sm opacity-70">暖</span>
+      <span>{siteName}</span>
+    </a>
+
+    <!-- Desktop links -->
+    <div class="hidden items-center gap-8 lg:flex">
+      {links.map((link) => (
+        <a
+          href={withBase(link.href)}
+          class:list={['nav-link', isActive(link.href) && 'is-active']}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+
+    <!-- Desktop actions -->
+    <div class="hidden items-center gap-3 lg:flex">
+      <button
+        type="button"
+        class="theme-toggle flex items-center gap-1.5 rounded-sm border border-[var(--noren-border)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--noren-ai)] hover:text-[var(--noren-ai)]"
+        data-theme-toggle
+        aria-label="Toggle colour theme"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8z"/>
+        </svg>
+        <span>Theme</span>
+      </button>
+
+      <!-- Cart button -->
+      <button
+        type="button"
+        class="flex items-center gap-2 rounded-sm bg-[var(--noren-ai)] px-4 py-2 text-sm font-medium text-[#f5f1eb] transition-colors hover:bg-[var(--noren-ai-dark)]"
+        data-cart-toggle
+        aria-label="Open cart"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 01-8 0"/>
+        </svg>
+        Cart
+        <span class="cart-badge cart-count">0</span>
+      </button>
+    </div>
+
+    <!-- Mobile menu button -->
+    <div class="flex items-center gap-3 lg:hidden">
+      <button
+        type="button"
+        class="flex items-center gap-2 rounded-sm bg-[var(--noren-ai)] px-3 py-1.5 text-sm text-[#f5f1eb]"
+        data-cart-toggle
+        aria-label="Open cart"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 01-8 0"/>
+        </svg>
+        <span class="cart-badge cart-count">0</span>
+      </button>
+
+      <button
+        id="mobile-menu-toggle"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--noren-border)] text-[var(--text-secondary)]"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+      >
+        <svg class="hamburger-icon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+        <svg class="close-icon hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden border-t border-[var(--noren-border)] lg:hidden">
+    <div class="container mx-auto flex flex-col gap-2 px-6 py-4">
+      {links.map((link) => (
+        <a
+          href={withBase(link.href)}
+          class:list={[
+            'block py-2 text-sm',
+            isActive(link.href) ? 'font-medium text-[var(--noren-ai)]' : 'text-[var(--text-secondary)]',
+          ]}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+      <div class="mt-3 border-t border-[var(--noren-border)] pt-3">
+        <button
+          type="button"
+          class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]"
+          data-theme-toggle
+        >
+          Toggle theme
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<script>
+  function initNav() {
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const menu = document.getElementById('mobile-menu');
+    if (!toggle || !menu || toggle.dataset.bound === 'true') return;
+
+    const hamburger = toggle.querySelector('.hamburger-icon');
+    const closeIcon = toggle.querySelector('.close-icon');
+
+    toggle.dataset.bound = 'true';
+    toggle.addEventListener('click', () => {
+      const isOpen = !menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', isOpen);
+      toggle.setAttribute('aria-expanded', String(!isOpen));
+      hamburger?.classList.toggle('hidden', !isOpen);
+      closeIcon?.classList.toggle('hidden', isOpen);
+    });
+  }
+
+  function initThemeToggles() {
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const current = document.documentElement.dataset.theme ?? 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        document.documentElement.style.colorScheme = next;
+        localStorage.setItem('noren-theme', next);
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    initNav();
+    initThemeToggles();
+  });
+
+  initNav();
+  initThemeToggles();
+</script>

@@ -1,0 +1,97 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/base.css';
+import Navigation from '../components/ui/Navigation.astro';
+import Footer from '../components/ui/Footer.astro';
+import CartDrawer from '../components/shop/CartDrawer.astro';
+
+interface NavLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  siteName?: string;
+  navLinks?: NavLink[];
+  footerLinks?: NavLink[];
+  canonicalUrl?: string;
+  lang?: string;
+  /** Pass true for pages where the hero sits directly under the nav (indigo bg). */
+  heroNav?: boolean;
+  /** JSON-LD structured data string. */
+  jsonLd?: string;
+}
+
+const {
+  title,
+  description = '',
+  ogImage,
+  siteName = '暖簾 Noren',
+  navLinks = [],
+  footerLinks = [],
+  canonicalUrl,
+  lang = 'en',
+  heroNav = false,
+  jsonLd,
+} = Astro.props;
+
+const pageTitle = title.includes('Noren') ? title : `${title} — Noren`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:type" content="website" />
+    {description && <meta property="og:description" content={description} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {siteName && <meta property="og:site_name" content={siteName} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    {description && <meta name="twitter:description" content={description} />}
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+    <!-- Fonts: Inter, Noto Serif JP, Noto Sans JP, Shippori Mincho. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@300;400&family=Noto+Serif+JP:wght@300;400;600&family=Shippori+Mincho:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+  <body>
+    <Navigation siteName={siteName} links={navLinks} heroNav={heroNav} />
+    <main>
+      <slot />
+    </main>
+    <Footer siteName={siteName} links={footerLinks} />
+    <CartDrawer />
+
+    <!-- Dark-mode toggle persistence. -->
+    <script is:inline>
+      (() => {
+        const KEY = 'noren-theme';
+        const apply = (mode) => {
+          document.documentElement.dataset.theme = mode;
+        };
+        const stored = localStorage.getItem(KEY);
+        const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        apply(stored ?? preferred);
+
+        document.addEventListener('astro:page-load', () => {
+          apply(localStorage.getItem(KEY) ?? preferred);
+        });
+      })();
+    </script>
+  </body>
+</html>

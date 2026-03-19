@@ -1,0 +1,385 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NorenStripe from '../components/ui/NorenStripe.astro';
+import ProductCard from '../components/shop/ProductCard.astro';
+import {
+  siteName,
+  siteDescription,
+  navLinks,
+  footerLinks,
+  categories,
+  getFeaturedProducts,
+  getNewArrivals,
+} from '../data/store';
+
+const featured = getFeaturedProducts();
+const newArrivals = getNewArrivals(4);
+
+function withBase(href: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return href === '/' ? `${base}/` : `${base}/${href.replace(/^\//, '')}`;
+}
+---
+
+<BaseLayout
+  title="Home"
+  description={siteDescription}
+  siteName={siteName}
+  navLinks={navLinks}
+  footerLinks={footerLinks}
+  heroNav={true}
+>
+
+  <!-- ─── Noren Stripe — top of page ─────────────────────── -->
+  <NorenStripe />
+
+  <!-- ─── Hero ─────────────────────────────────────────────── -->
+  <section
+    class="relative min-h-[88svh] bg-[var(--noren-ai)] pt-16 text-[#f5f1eb]"
+    aria-labelledby="hero-headline"
+  >
+    <!-- Ghost watermark. -->
+    <div class="ghost-watermark pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none text-[#f5f1eb]" aria-hidden="true">
+      食器
+    </div>
+
+    <div class="container mx-auto flex min-h-[80svh] flex-col items-center justify-center gap-10 px-6 py-16 lg:flex-row lg:gap-16 lg:px-8">
+
+      <!-- Left: text. -->
+      <div class="flex-1 space-y-6" data-reveal>
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[rgba(245,241,235,0.6)]">
+          日本の工芸品 · Japanese Craft Goods
+        </p>
+        <h1
+          id="hero-headline"
+          class="font-display text-4xl font-medium leading-[1.15] tracking-[-0.01em] lg:text-5xl xl:text-6xl"
+        >
+          新しい季節へ。<br/>
+          <span class="text-[rgba(245,241,235,0.85)] text-3xl lg:text-4xl xl:text-5xl">
+            A New Season.
+          </span>
+        </h1>
+        <p class="max-w-md text-base leading-7 text-[rgba(245,241,235,0.7)]">
+          Japanese goods for everyday life — tableware, textiles, crafts, and
+          food, curated from small makers and family workshops across Japan.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a
+            href={withBase('/shop')}
+            class="btn btn--primary bg-[#f5f1eb] text-[var(--noren-ai)] hover:bg-white"
+          >
+            Enter the Shop →
+          </a>
+          <a
+            href={withBase('/about')}
+            class="btn btn--ghost border-[rgba(245,241,235,0.4)] text-[rgba(245,241,235,0.85)] hover:bg-[rgba(245,241,235,0.1)] hover:border-[#f5f1eb]"
+          >
+            Our Story
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: hero product image placeholder. -->
+      <div class="flex-shrink-0 lg:w-[45%]" data-reveal style="--delay:0.15s">
+        <div
+          class="hero-product-image aspect-[4/5] overflow-hidden rounded-sm"
+          style="clip-path: inset(0 0 0 0);"
+        >
+          <div
+            class="h-full w-full"
+            style="background: linear-gradient(145deg, #c8d8e8 0%, #4a7ab5 40%, #1f3a5f 100%); display:flex; align-items:center; justify-content:center;"
+            aria-label="Featured product — Kasuri Linen Tray"
+          >
+            <span
+              class="font-jp text-8xl font-light text-white/30"
+              aria-hidden="true"
+            >暖</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Curtain-split stripe divider ─────────────────────── -->
+  <NorenStripe variant="split" />
+
+  <!-- ─── Browse by Category ───────────────────────────────── -->
+  <section class="py-16 lg:py-20" aria-labelledby="categories-heading">
+    <div class="container mx-auto px-6 lg:px-8">
+
+      <div class="mb-10 text-center" data-reveal>
+        <p class="section-label">Browse</p>
+        <h2 id="categories-heading" class="section-title mt-2">
+          Browse by Category
+          <span class="section-title-jp">カテゴリー</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+        {categories.map((cat) => (
+          <a
+            href={withBase(`/shop?category=${cat.slug}`)}
+            class="category-tile"
+            data-reveal
+            aria-label={`${cat.label} — ${cat.labelJp}`}
+          >
+            <!-- Category art placeholder. -->
+            <div
+              class="h-full w-full"
+              style={`background: var(--noren-canvas); aspect-ratio: 1;`}
+              aria-hidden="true"
+            ></div>
+            <div class="category-tile__overlay" aria-hidden="true"></div>
+            <div class="category-tile__label">
+              <span class="category-tile__label-en">{cat.label}</span>
+              <span class="category-tile__label-jp">{cat.labelJp}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Noren stripe ─────────────────────────────────────── -->
+  <NorenStripe />
+
+  <!-- ─── Featured Products ────────────────────────────────── -->
+  <section class="py-16 lg:py-24" aria-labelledby="featured-heading">
+    <div class="container mx-auto px-6 lg:px-8">
+
+      <div class="mb-10 flex flex-wrap items-end justify-between gap-4" data-reveal>
+        <div>
+          <p class="section-label">Curated</p>
+          <h2 id="featured-heading" class="section-title mt-1">
+            Featured Products
+            <span class="section-title-jp">特選品</span>
+          </h2>
+        </div>
+        <a
+          href={withBase('/shop')}
+          class="text-sm font-medium text-[var(--noren-ai)] hover:underline"
+        >
+          View All →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {featured.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Story band ───────────────────────────────────────── -->
+  <section class="bg-[var(--noren-canvas)] py-16 lg:py-24" aria-labelledby="story-heading">
+    <div class="container mx-auto px-6 lg:px-8">
+      <div class="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+
+        <!-- Text. -->
+        <div class="space-y-6" data-reveal>
+          <p class="section-label">Our Story</p>
+          <h2 id="story-heading" class="section-title">
+            暖簾をくぐる。
+            <span class="section-title-jp">Step through the curtain.</span>
+          </h2>
+          <p class="text-base leading-8 text-[var(--text-secondary)]">
+            Noren collects Japanese goods from small makers, family workshops,
+            and regional craftspeople — items that carry the time and care of
+            their making in every detail.
+          </p>
+          <p class="text-base leading-8 text-[var(--text-secondary)]">
+            A noren curtain is hung only when the shop is open. It is an
+            invitation. We want every visit here to feel the same way.
+          </p>
+          <a href={withBase('/about')} class="btn btn--ghost inline-flex">
+            Learn Our Story →
+          </a>
+        </div>
+
+        <!-- Image placeholder. -->
+        <div class="story-image aspect-video overflow-hidden rounded-sm" data-reveal style="--delay:0.1s">
+          <div
+            class="h-full w-full"
+            style="background: linear-gradient(145deg, var(--noren-wood) 0%, var(--noren-ai) 100%); display:flex; align-items:center; justify-content:center;"
+            aria-label="Shop interior photo placeholder"
+          >
+            <span class="font-jp text-6xl font-light text-white/20" aria-hidden="true">暖簾</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Curtain-split stripe divider ─────────────────────── -->
+  <NorenStripe variant="split" />
+
+  <!-- ─── New Arrivals ─────────────────────────────────────── -->
+  <section class="py-16 lg:py-24" aria-labelledby="new-arrivals-heading">
+    <div class="container mx-auto px-6 lg:px-8">
+
+      <div class="mb-10 flex flex-wrap items-end justify-between gap-4" data-reveal>
+        <div>
+          <p class="section-label">Just In</p>
+          <h2 id="new-arrivals-heading" class="section-title mt-1">
+            New Arrivals
+            <span class="section-title-jp">新着品</span>
+          </h2>
+        </div>
+        <a href={withBase('/shop?filter=new')} class="text-sm font-medium text-[var(--noren-ai)] hover:underline">
+          View All New Arrivals →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+        {newArrivals.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Newsletter band ──────────────────────────────────── -->
+  <section class="bg-[var(--noren-ai)] py-12 text-[#f5f1eb]" aria-labelledby="newsletter-heading">
+    <div class="container mx-auto px-6 text-center lg:px-8" data-reveal>
+      <!-- Vertical noren band brand mark. -->
+      <div class="mb-6 flex justify-center">
+        <span
+          class="footer-noren-band text-xs"
+          aria-hidden="true"
+          style="background: rgba(255,255,255,0.15);"
+        >暖簾</span>
+      </div>
+      <h2 id="newsletter-heading" class="font-serif text-xl font-light tracking-wide">
+        Stay close to the shop.
+      </h2>
+      <p class="mt-2 text-sm text-[rgba(245,241,235,0.7)]">
+        New arrivals, seasonal notes, and maker stories — no more than twice a month.
+      </p>
+      <form
+        class="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center"
+        aria-label="Newsletter signup"
+        novalidate
+      >
+        <label class="sr-only" for="newsletter-email">Email address</label>
+        <input
+          id="newsletter-email"
+          type="email"
+          name="email"
+          placeholder="your@email.com"
+          autocomplete="email"
+          required
+          class="w-full rounded-sm border border-[rgba(245,241,235,0.3)] bg-[rgba(245,241,235,0.1)] px-4 py-2.5 text-sm text-[#f5f1eb] placeholder-[rgba(245,241,235,0.4)] focus:border-[#f5f1eb] focus:outline-none sm:w-64"
+        />
+        <button type="submit" class="btn btn--primary bg-[#f5f1eb] text-[var(--noren-ai)] hover:bg-white">
+          Subscribe
+        </button>
+      </form>
+    </div>
+  </section>
+
+</BaseLayout>
+
+<!-- GSAP animations for the homepage. -->
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* Make gsap available globally for the cart module. */
+  (window as unknown as Record<string, unknown>).gsap = gsap;
+
+  function initAnimations(): void {
+    /* Noren stripe: expand from center. */
+    gsap.utils.toArray<HTMLElement>('[data-noren-stripe]').forEach((stripe) => {
+      gsap.from(stripe, {
+        scaleX: 0,
+        transformOrigin: 'center center',
+        duration: 0.6,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: stripe,
+          start: 'top 90%',
+          toggleActions: 'play none none none',
+        },
+      });
+    });
+
+    /* Hero product image: curtain wipe from top. */
+    gsap.from('.hero-product-image', {
+      clipPath: 'inset(100% 0 0 0)',
+      duration: 0.9,
+      delay: 0.2,
+      ease: 'power3.inOut',
+    });
+
+    /* Reveal elements: stagger up + fade. */
+    gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+      const delay = parseFloat((el.style as unknown as Record<string, string>)['--delay'] ?? '0');
+      gsap.from(el, {
+        y: 20,
+        opacity: 0,
+        duration: 0.6,
+        delay,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 88%',
+          toggleActions: 'play none none none',
+        },
+      });
+    });
+
+    /* Category tiles: scale + fade. */
+    gsap.utils.toArray<HTMLElement>('.category-tile').forEach((tile, i) => {
+      gsap.from(tile, {
+        scale: 0.95,
+        opacity: 0,
+        duration: 0.5,
+        delay: i * 0.08,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: tile,
+          start: 'top 90%',
+          toggleActions: 'play none none none',
+        },
+      });
+    });
+
+    /* Story image: curtain wipe from right. */
+    gsap.from('.story-image', {
+      clipPath: 'inset(0 100% 0 0)',
+      duration: 0.8,
+      ease: 'power3.inOut',
+      scrollTrigger: {
+        trigger: '.story-image',
+        start: 'top 80%',
+        toggleActions: 'play none none none',
+      },
+    });
+
+    /* Product cards: stagger up. */
+    gsap.utils.toArray<HTMLElement>('.product-card').forEach((card, i) => {
+      gsap.from(card, {
+        y: 24,
+        opacity: 0,
+        duration: 0.45,
+        delay: (i % 4) * 0.07,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 92%',
+          toggleActions: 'play none none none',
+        },
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    ScrollTrigger.getAll().forEach((t) => t.kill());
+    initAnimations();
+  });
+
+  initAnimations();
+</script>

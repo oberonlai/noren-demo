@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NorenStripe from '../components/ui/NorenStripe.astro';
+import {
+  siteName,
+  siteDescription,
+  navLinks,
+  footerLinks,
+} from '../data/store';
+---
+
+<BaseLayout
+  title="About"
+  description={`About Noren — ${siteDescription}`}
+  siteName={siteName}
+  navLinks={navLinks}
+  footerLinks={footerLinks}
+>
+
+  <NorenStripe />
+
+  <section class="pt-24 pb-20" aria-labelledby="about-heading">
+    <div class="container mx-auto max-w-3xl px-6 lg:px-8">
+
+      <!-- Header. -->
+      <div class="mb-12" data-reveal>
+        <p class="section-label">Our Story</p>
+        <h1 id="about-heading" class="section-title mt-2">
+          暖簾をくぐる。
+          <span class="section-title-jp">Step through the curtain.</span>
+        </h1>
+      </div>
+
+      <!-- Story band image placeholder. -->
+      <div class="mb-12 aspect-video overflow-hidden rounded-sm" data-reveal>
+        <div
+          class="h-full w-full"
+          style="background: linear-gradient(145deg, var(--noren-canvas) 0%, var(--noren-ai) 100%); display:flex; align-items:center; justify-content:center;"
+          aria-label="Shop interior"
+        >
+          <span class="font-jp text-8xl font-light text-white/20" aria-hidden="true">暖簾</span>
+        </div>
+      </div>
+
+      <NorenStripe variant="sm" />
+
+      <!-- About text. -->
+      <div class="mt-10 space-y-6 text-base leading-8 text-[var(--text-secondary)]" data-reveal>
+        <p>
+          Noren began as a personal collection — a set of purchases made over years
+          of visiting small shops in Kyoto, Kanazawa, and the rural prefectures of
+          Kyushu. The common thread was care: goods that took time to make and
+          deserved time to be used.
+        </p>
+        <p>
+          A noren curtain is the sign that a shop is open. It is the simplest
+          possible invitation — a strip of dyed cloth, split at the center, that
+          says: push through, we are here.
+        </p>
+        <p>
+          We work directly with makers: potters, weavers, dyers, food producers.
+          No middlemen. Each product page includes the story of its making.
+        </p>
+      </div>
+
+      <!-- Principles. -->
+      <div class="mt-16 space-y-8" id="care" data-reveal>
+        <NorenStripe variant="split" />
+        <h2 class="section-title mt-8">
+          How We Choose
+          <span class="section-title-jp">私たちの基準</span>
+        </h2>
+        <div class="grid gap-6 sm:grid-cols-2">
+          {[
+            { title: 'Made by hand, or with deep intention', body: 'We prefer objects where a person\'s time is legible in the result — a glaze irregularity, a weave variation, a stamp that is slightly off-center.' },
+            { title: 'Regional and specific', body: 'Every item has a place. We note where it was made because that context changes how you use it.' },
+            { title: 'Meant to last', body: 'We avoid single-use, fashion-driven, or trend-dependent goods. Our hope is that you use these things for years.' },
+            { title: 'Honestly priced', body: 'Handmade goods cost more than factory goods. We explain why, and we mark the price fairly.' },
+          ].map((principle) => (
+            <div class="space-y-2 rounded-sm border border-[var(--noren-border)] p-5">
+              <h3 class="text-sm font-semibold text-[var(--text-primary)]">{principle.title}</h3>
+              <p class="text-sm leading-6 text-[var(--text-secondary)]">{principle.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Contact. -->
+      <div class="mt-16" id="contact" data-reveal>
+        <NorenStripe variant="sm" />
+        <h2 class="section-title mt-8">Contact</h2>
+        <p class="mt-4 text-sm text-[var(--text-secondary)]">
+          For wholesale inquiries, maker introductions, or general questions:
+        </p>
+        <a
+          href="mailto:hello@noren-theme.example"
+          class="mt-4 inline-flex text-sm font-medium text-[var(--noren-ai)] hover:underline"
+        >
+          hello@noren-theme.example
+        </a>
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+  (window as unknown as Record<string, unknown>).gsap = gsap;
+
+  function initAnimations(): void {
+    gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+      gsap.from(el, {
+        y: 16,
+        opacity: 0,
+        duration: 0.55,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 88%' },
+      });
+    });
+
+    gsap.utils.toArray<HTMLElement>('[data-noren-stripe]').forEach((stripe) => {
+      gsap.from(stripe, {
+        scaleX: 0,
+        transformOrigin: 'center center',
+        duration: 0.6,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: stripe, start: 'top 90%' },
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    ScrollTrigger.getAll().forEach((t) => t.kill());
+    initAnimations();
+  });
+
+  initAnimations();
+</script>

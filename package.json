@@ -1,0 +1,79 @@
+{
+  "name": "noren-astro-theme",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Noren is a Japanese-inspired e-commerce Astro theme with an aizome indigo palette, noren stripe motifs, and GSAP curtain animations.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./components/*": "./src/components/*.astro",
+    "./layouts/*": "./src/layouts/*.astro",
+    "./styles/*": "./src/styles/*.css",
+    "./utils/*": "./src/utils/*.ts"
+  },
+  "files": [
+    "src",
+    "public",
+    "astro.config.mjs",
+    "tsconfig.json",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:demo": "DEMO_SITE=https://oberonlai.github.io DEMO_BASE=/noren-demo astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "pack:dry-run": "npm pack --dry-run",
+    "validate": "pnpm check && pnpm build && pnpm pack:dry-run"
+  },
+  "keywords": [
+    "noren",
+    "ecommerce",
+    "store",
+    "japanese",
+    "astro-theme",
+    "gsap",
+    "tailwindcss",
+    "snipcart"
+  ],
+  "homepage": "https://oberonlai.github.io/noren-demo/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oberonlai/noren-demo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/oberonlai/noren-demo/issues"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Codotx <hello@codotx.com> (https://codotx.com)",
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.1",
+    "astro": "^6.0.4"
+  },
+  "peerDependencies": {
+    "astro": "^5.0.0 || ^6.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "gsap": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@tailwindcss/vite": "^4.2.1",
+    "gsap": "^3.14.2",
+    "tailwindcss": "^4.2.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,94 @@
+---
+import type { Product } from '../../data/store';
+import { formatPrice } from '../../data/store';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+
+function withBase(href: string): string {
+  if (/^(?:[a-z]+:)?\/\//i.test(href) || href.startsWith('#')) return href;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return href === '/' ? `${base}/` : `${base}/${href.replace(/^\//, '')}`;
+}
+
+const salePrice = product.compareAtPrice !== undefined ? formatPrice(product.price) : null;
+const originalPrice = product.compareAtPrice !== undefined ? formatPrice(product.compareAtPrice) : null;
+---
+
+<article
+  class="product-card"
+  data-product-card
+  data-slug={product.slug}
+  data-reveal
+>
+  <!-- Hover top accent border. -->
+  <div class="product-card__border-flash" aria-hidden="true"></div>
+
+  <!-- Product image / art placeholder. -->
+  <div class="product-card__image">
+    {product.badge && (
+      <div class="product-card__badge" aria-label={`Badge: ${product.badge}`}>
+        {product.badge}
+      </div>
+    )}
+
+    <a
+      href={withBase(`/products/${product.slug}`)}
+      aria-label={`View ${product.name}`}
+      tabindex="-1"
+    >
+      <!-- Art placeholder using gradient + kanji when no actual photo. -->
+      <div
+        class="product-card__art"
+        style={`background: ${product.artGradient};`}
+        aria-hidden="true"
+      >
+        {product.artKanji}
+      </div>
+    </a>
+
+    <!-- Slide-up "Add to Cart" on hover. -->
+    <button
+      type="button"
+      class="product-card__add-btn"
+      data-add-to-cart
+      data-slug={product.slug}
+      data-name={product.name}
+      data-price={product.price}
+      aria-label={`Add ${product.name} to cart`}
+    >
+      Add to Cart
+    </button>
+  </div>
+
+  <!-- Card body. -->
+  <div class="product-card__body">
+    <!-- Category label: EN + JP. -->
+    <p class="product-card__category">
+      {product.category}
+      <span class="product-card__category-jp" aria-label={product.categoryJp}>{product.categoryJp}</span>
+    </p>
+
+    <!-- Product name. -->
+    <h3 class="product-card__name">
+      <a href={withBase(`/products/${product.slug}`)}>
+        {product.name}
+      </a>
+    </h3>
+
+    <!-- Price. -->
+    <div class="flex items-baseline gap-2">
+      {salePrice !== null ? (
+        <>
+          <span class="product-card__price text-[var(--noren-aka)]">{salePrice}</span>
+          <span class="text-xs text-[var(--text-muted)] line-through">{originalPrice}</span>
+        </>
+      ) : (
+        <span class="product-card__price">{formatPrice(product.price)}</span>
+      )}
+    </div>
+  </div>
+</article>

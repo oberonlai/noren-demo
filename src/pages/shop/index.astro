@@ -1,0 +1,225 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NorenStripe from '../../components/ui/NorenStripe.astro';
+import ProductCard from '../../components/shop/ProductCard.astro';
+import {
+  siteName,
+  siteDescription,
+  navLinks,
+  footerLinks,
+  categories,
+  products,
+} from '../../data/store';
+
+/* Read URL filter params at build time (static) — JS handles client-side filtering. */
+const allProducts = products;
+---
+
+<BaseLayout
+  title="Shop"
+  description={`Browse our curated selection of Japanese craft goods. ${siteDescription}`}
+  siteName={siteName}
+  navLinks={navLinks}
+  footerLinks={footerLinks}
+>
+
+  <!-- Page header band. -->
+  <NorenStripe />
+
+  <!-- Hero / Page header. -->
+  <section class="pt-24 pb-12 bg-[var(--bg-secondary)] relative overflow-hidden" aria-labelledby="shop-heading">
+    <!-- Ghost watermark. -->
+    <div
+      class="ghost-watermark pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 select-none"
+      aria-hidden="true"
+    >工芸</div>
+
+    <div class="container mx-auto px-6 lg:px-8" data-reveal>
+      <p class="section-label">All Products</p>
+      <h1 id="shop-heading" class="section-title mt-2">
+        Shop
+        <span class="section-title-jp">ショップ</span>
+      </h1>
+      <p class="mt-3 max-w-md text-sm leading-6 text-[var(--text-secondary)]">
+        Tableware, textiles, crafts, and food from makers across Japan.
+      </p>
+    </div>
+  </section>
+
+  <NorenStripe variant="sm" />
+
+  <!-- Filter + product grid. -->
+  <section class="py-12 lg:py-16" aria-labelledby="shop-heading">
+    <div class="container mx-auto px-6 lg:px-8">
+
+      <!-- Category filter bar. -->
+      <div
+        class="mb-8 flex flex-wrap gap-2"
+        id="category-filters"
+        aria-label="Filter by category"
+        role="group"
+      >
+        <button
+          type="button"
+          class="filter-btn filter-btn--active"
+          data-filter="all"
+          aria-pressed="true"
+        >
+          All <span class="font-jp text-xs opacity-60">全て</span>
+        </button>
+        {categories.map((cat) => (
+          <button
+            type="button"
+            class="filter-btn"
+            data-filter={cat.slug}
+            aria-pressed="false"
+          >
+            {cat.label} <span class="font-jp text-xs opacity-60">{cat.labelJp}</span>
+          </button>
+        ))}
+      </div>
+
+      <!-- Product count. -->
+      <p class="mb-6 text-sm text-[var(--text-secondary)]">
+        <span id="product-count">{allProducts.length}</span> products
+      </p>
+
+      <!-- Product grid. -->
+      <div
+        class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+        id="product-grid"
+        aria-live="polite"
+      >
+        {allProducts.map((product) => (
+          <div data-card-category={product.category.toLowerCase()}>
+            <ProductCard product={product} />
+          </div>
+        ))}
+      </div>
+
+      <!-- Empty state (shown when no products match filter). -->
+      <div
+        id="shop-empty"
+        class="hidden py-20 text-center text-[var(--text-secondary)]"
+        aria-live="polite"
+      >
+        <span class="font-jp text-4xl text-[var(--text-muted)]" aria-hidden="true">空</span>
+        <p class="mt-4 text-sm">No products in this category.</p>
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>
+
+<style>
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 1px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--noren-border);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .filter-btn:hover,
+  .filter-btn--active {
+    background: var(--noren-ai-pale);
+    border-color: var(--noren-ai-mid);
+    color: var(--noren-ai);
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+  (window as unknown as Record<string, unknown>).gsap = gsap;
+
+  function initShopFilters(): void {
+    const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+    const grid = document.getElementById('product-grid');
+    const emptyState = document.getElementById('shop-empty');
+    const countEl = document.getElementById('product-count');
+    if (!grid) return;
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        /* Update active button state. */
+        filterBtns.forEach((b) => {
+          b.classList.remove('filter-btn--active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('filter-btn--active');
+        btn.setAttribute('aria-pressed', 'true');
+
+        const filter = btn.dataset.filter ?? 'all';
+        const wrappers = grid.querySelectorAll<HTMLElement>('[data-card-category]');
+        let visible = 0;
+
+        wrappers.forEach((wrapper) => {
+          const cat = wrapper.dataset.cardCategory ?? '';
+          const show = filter === 'all' || cat === filter;
+          if (show) {
+            wrapper.style.display = '';
+            visible += 1;
+          } else {
+            wrapper.style.display = 'none';
+          }
+        });
+
+        if (countEl) countEl.textContent = String(visible);
+        if (emptyState) emptyState.classList.toggle('hidden', visible > 0);
+      });
+    });
+  }
+
+  function initAnimations(): void {
+    gsap.utils.toArray<HTMLElement>('[data-noren-stripe]').forEach((stripe) => {
+      gsap.from(stripe, {
+        scaleX: 0,
+        transformOrigin: 'center center',
+        duration: 0.6,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: stripe, start: 'top 90%' },
+      });
+    });
+
+    gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+      gsap.from(el, {
+        y: 16,
+        opacity: 0,
+        duration: 0.5,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 88%' },
+      });
+    });
+
+    gsap.utils.toArray<HTMLElement>('.product-card').forEach((card, i) => {
+      gsap.from(card, {
+        y: 20,
+        opacity: 0,
+        duration: 0.4,
+        delay: (i % 4) * 0.06,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: card, start: 'top 94%' },
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    ScrollTrigger.getAll().forEach((t) => t.kill());
+    initShopFilters();
+    initAnimations();
+  });
+
+  initShopFilters();
+  initAnimations();
+</script>

@@ -1,0 +1,57 @@
+---
+interface NavLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  siteName?: string;
+  links?: NavLink[];
+}
+
+const {
+  siteName = '暖簾 Noren',
+  links = [],
+} = Astro.props;
+
+function withBase(href: string): string {
+  if (/^(?:[a-z]+:)?\/\//i.test(href) || href.startsWith('#')) return href;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return href === '/' ? `${base}/` : `${base}/${href.replace(/^\//, '')}`;
+}
+---
+
+<!-- Noren stripe band above footer. -->
+<div class="noren-stripe noren-stripe--split" aria-hidden="true"></div>
+
+<footer class="site-footer" aria-label="Site footer">
+  <div class="container mx-auto px-6 lg:px-8">
+
+    <!-- Brand band with vertical noren title. -->
+    <div class="footer-brand-band">
+      <div class="footer-noren-band" aria-hidden="true">暖簾</div>
+      <div>
+        <p class="font-serif text-lg text-[var(--text-primary)]">{siteName}</p>
+        <p class="mt-1 text-sm text-[var(--text-secondary)]">Japanese goods for everyday life.</p>
+      </div>
+    </div>
+
+    <!-- Footer links. -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-6 gap-y-2">
+        {links.map((link) => (
+          <a
+            href={withBase(link.href)}
+            class="text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--noren-ai)]"
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+      <p class="text-xs text-[var(--text-muted)]">
+        &copy; {new Date().getFullYear()} Noren · A <a href="https://codotx.com" class="hover:text-[var(--noren-ai)]">Codotx</a> theme
+      </p>
+    </div>
+
+  </div>
+</footer>

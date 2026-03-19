@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NorenStripe from '../components/ui/NorenStripe.astro';
+import {
+  siteName,
+  navLinks,
+  footerLinks,
+} from '../data/store';
+
+function withBase(href: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return href === '/' ? `${base}/` : `${base}/${href.replace(/^\//, '')}`;
+}
+---
+
+<BaseLayout
+  title="Cart"
+  description="Review your cart and proceed to checkout."
+  siteName={siteName}
+  navLinks={navLinks}
+  footerLinks={footerLinks}
+>
+
+  <NorenStripe />
+
+  <section class="min-h-[80svh] pt-24 pb-20" aria-labelledby="cart-page-heading">
+    <div class="container mx-auto max-w-4xl px-6 lg:px-8">
+
+      <div class="mb-10" data-reveal>
+        <p class="section-label">Review</p>
+        <h1 id="cart-page-heading" class="section-title mt-2">
+          Your Cart
+          <span class="section-title-jp">カート</span>
+        </h1>
+      </div>
+
+      <!-- ─── Cart full state ─────────────────────────────── -->
+      <div id="cart-page-full" class="hidden">
+        <div class="grid gap-10 lg:grid-cols-[1fr_320px]">
+
+          <!-- Items list. -->
+          <div>
+            <NorenStripe variant="sm" />
+            <div id="cart-page-items" class="divide-y divide-[var(--noren-border)]"></div>
+          </div>
+
+          <!-- Order summary. -->
+          <aside class="rounded-sm border border-[var(--noren-border)] p-6 h-fit">
+            <h2 class="font-serif text-lg font-light mb-4">Order Summary</h2>
+            <NorenStripe variant="sm" />
+            <dl class="mt-4 space-y-3 text-sm">
+              <div class="flex justify-between">
+                <dt class="text-[var(--text-secondary)]">Subtotal</dt>
+                <dd id="cart-page-subtotal" class="font-semibold">¥0</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="text-[var(--text-secondary)]">Shipping</dt>
+                <dd class="text-[var(--text-muted)]">Calculated at checkout</dd>
+              </div>
+            </dl>
+            <div class="mt-6 space-y-3">
+              <button
+                type="button"
+                class="btn btn--primary btn--full"
+                id="cart-page-checkout"
+              >
+                Proceed to Checkout
+              </button>
+              <a
+                href={withBase('/shop')}
+                class="btn btn--ghost btn--full text-sm block text-center"
+              >
+                Continue Shopping
+              </a>
+            </div>
+            <p class="mt-4 text-xs text-center text-[var(--text-muted)]">
+              Secure checkout powered by Snipcart
+            </p>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ─── Cart empty state ────────────────────────────── -->
+      <div id="cart-page-empty" class="py-20 text-center">
+        <span class="font-jp text-6xl text-[var(--text-muted)] block mb-6" aria-hidden="true">空</span>
+        <p class="text-lg text-[var(--text-secondary)] font-serif font-light">Your cart is empty.</p>
+        <p class="mt-2 text-sm text-[var(--text-muted)]">
+          Browse the shop and add items you love.
+        </p>
+        <a href={withBase('/shop')} class="btn btn--primary mt-8 inline-flex">
+          Browse the Shop →
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+</BaseLayout>
+
+<script>
+  import { gsap } from 'gsap';
+
+  (window as unknown as Record<string, unknown>).gsap = gsap;
+
+  /* Render cart state onto the cart page. */
+  function renderCartPage(): void {
+    /* Access the shared cart state via the drawer's render utilities. */
+    /* We listen for a custom event dispatched by CartDrawer on state change. */
+    const cartFullEl  = document.getElementById('cart-page-full');
+    const cartEmptyEl = document.getElementById('cart-page-empty');
+    const itemsEl     = document.getElementById('cart-page-items');
+    const subtotalEl  = document.getElementById('cart-page-subtotal');
+    if (!cartFullEl || !cartEmptyEl || !itemsEl || !subtotalEl) return;
+
+    /* Read cart from localStorage (simple persistence for demo). */
+    const raw = localStorage.getItem('noren-cart');
+    interface CartItem { slug: string; name: string; price: number; quantity: number; }
+    const items: CartItem[] = raw ? (JSON.parse(raw) as CartItem[]) : [];
+
+    if (items.length === 0) {
+      cartFullEl.classList.add('hidden');
+      cartEmptyEl.classList.remove('hidden');
+      return;
+    }
+
+    cartFullEl.classList.remove('hidden');
+    cartEmptyEl.classList.add('hidden');
+    itemsEl.innerHTML = '';
+
+    items.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'cart-item py-4';
+      row.innerHTML = `
+        <div class="flex gap-4 items-start">
+          <div class="cart-item__image w-20 h-20 rounded-sm flex items-center justify-center" aria-hidden="true">
+            <span class="font-jp text-2xl text-[var(--text-muted)]">暖</span>
+          </div>
+          <div class="flex-1">
+            <p class="cart-item__name text-sm font-medium">${item.name}</p>
+            <p class="cart-item__price text-xs text-[var(--text-secondary)] mt-1">¥${item.price.toLocaleString()} × ${item.quantity}</p>
+          </div>
+          <button type="button" class="text-sm text-[var(--text-muted)] hover:text-[var(--noren-aka)] transition-colors" data-remove="${item.slug}" aria-label="Remove ${item.name}">
+            Remove
+          </button>
+        </div>
+      `;
+      itemsEl.appendChild(row);
+    });
+
+    const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
+    subtotalEl.textContent = `¥${subtotal.toLocaleString()}`;
+
+    /* Remove buttons. */
+    itemsEl.querySelectorAll<HTMLElement>('[data-remove]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.remove;
+        const updated = items.filter((i) => i.slug !== slug);
+        localStorage.setItem('noren-cart', JSON.stringify(updated));
+        renderCartPage();
+      });
+    });
+  }
+
+  /* Reveal animation. */
+  gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+    gsap.from(el, {
+      y: 16,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out',
+    });
+  });
+
+  document.addEventListener('astro:page-load', renderCartPage);
+  renderCartPage();
+</script>

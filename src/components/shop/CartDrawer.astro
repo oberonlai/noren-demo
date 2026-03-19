@@ -1,0 +1,270 @@
+---
+/* Cart drawer — rendered once in BaseLayout, controlled via JS / cart store. */
+---
+
+<!-- Overlay -->
+<div
+  class="cart-overlay"
+  id="cart-overlay"
+  data-cart-overlay
+  aria-hidden="true"
+></div>
+
+<!-- Drawer -->
+<aside
+  class="cart-drawer"
+  id="cart-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Shopping cart"
+  aria-hidden="true"
+>
+  <!-- Noren stripe at top of drawer. -->
+  <div class="noren-stripe noren-stripe--sm" aria-hidden="true"></div>
+
+  <!-- Header. -->
+  <div class="cart-drawer__header">
+    <h2 class="cart-drawer__title">Cart / カート</h2>
+    <button
+      type="button"
+      class="cart-drawer__close"
+      data-cart-close
+      aria-label="Close cart"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-5 w-5">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Body (items injected by JS). -->
+  <div class="cart-drawer__body" id="cart-items-container">
+    <!-- Empty state (shown when cart is empty). -->
+    <div class="cart-empty" id="cart-empty-state">
+      <span class="cart-empty__icon" aria-hidden="true">暖</span>
+      <p class="text-sm">Your cart is empty.</p>
+      <p class="mt-1 text-xs text-[var(--text-muted)]">Browse the shop to find something you love.</p>
+    </div>
+  </div>
+
+  <!-- Footer (shown when cart has items). -->
+  <div class="cart-drawer__footer" id="cart-footer" style="display: none;">
+    <div class="flex items-center justify-between text-sm">
+      <span class="text-[var(--text-secondary)]">Subtotal</span>
+      <span id="cart-subtotal" class="font-semibold text-[var(--text-primary)]">¥0</span>
+    </div>
+    <p class="text-xs text-[var(--text-muted)]">Shipping calculated at checkout.</p>
+    <button
+      type="button"
+      class="btn btn--primary btn--full"
+      id="checkout-btn"
+    >
+      Proceed to Checkout
+    </button>
+    <button
+      type="button"
+      class="btn btn--ghost btn--full text-sm"
+      data-cart-close
+    >
+      Continue Shopping
+    </button>
+  </div>
+</aside>
+
+<script>
+  /* Cart store — lightweight in-memory implementation for demo. */
+
+  interface CartItem {
+    slug: string;
+    name: string;
+    price: number;
+    quantity: number;
+  }
+
+  const cartState: CartItem[] = [];
+
+  /* Format price as ¥ with locale separators. */
+  function fmt(price: number): string {
+    return `¥${price.toLocaleString()}`;
+  }
+
+  /* Update all cart count badges on the page. */
+  function updateCountBadges(): void {
+    const total = cartState.reduce((s, i) => s + i.quantity, 0);
+    document.querySelectorAll<HTMLElement>('.cart-count').forEach((el) => {
+      el.textContent = String(total);
+    });
+  }
+
+  /* Re-render the cart drawer body. */
+  function renderCart(): void {
+    const container = document.getElementById('cart-items-container');
+    const emptyState = document.getElementById('cart-empty-state');
+    const footer = document.getElementById('cart-footer');
+    const subtotalEl = document.getElementById('cart-subtotal');
+    if (!container || !emptyState || !footer || !subtotalEl) return;
+
+    if (cartState.length === 0) {
+      emptyState.style.display = '';
+      footer.style.display = 'none';
+      /* Remove all item elements. */
+      container.querySelectorAll('.cart-item').forEach((el) => el.remove());
+      return;
+    }
+
+    emptyState.style.display = 'none';
+    footer.style.display = '';
+
+    /* Build item HTML. */
+    const existing = container.querySelectorAll('.cart-item');
+    existing.forEach((el) => el.remove());
+
+    cartState.forEach((item) => {
+      const el = document.createElement('div');
+      el.className = 'cart-item';
+      el.dataset.slug = item.slug;
+      el.innerHTML = `
+        <div class="cart-item__image" aria-hidden="true">
+          <span style="font-family:var(--font-jp)">暖</span>
+        </div>
+        <div>
+          <p class="cart-item__name">${item.name}</p>
+          <p class="cart-item__price">${fmt(item.price)} × ${item.quantity}</p>
+        </div>
+        <button type="button" class="cart-item__remove" data-remove="${item.slug}" aria-label="Remove ${item.name}">×</button>
+      `;
+      container.appendChild(el);
+    });
+
+    /* Subtotal. */
+    const subtotal = cartState.reduce((s, i) => s + i.price * i.quantity, 0);
+    subtotalEl.textContent = fmt(subtotal);
+  }
+
+  /* Add an item to the cart. */
+  function addToCart(slug: string, name: string, price: number): void {
+    const existing = cartState.find((i) => i.slug === slug);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cartState.push({ slug, name, price, quantity: 1 });
+    }
+    updateCountBadges();
+    renderCart();
+    animateCartAdd();
+  }
+
+  /* Remove an item from the cart. */
+  function removeFromCart(slug: string): void {
+    const index = cartState.findIndex((i) => i.slug === slug);
+    if (index === -1) return;
+    cartState.splice(index, 1);
+    updateCountBadges();
+    renderCart();
+  }
+
+  /* GSAP animation: cart count bump + card border flash. */
+  function animateCartAdd(): void {
+    if (typeof window.gsap === 'undefined') return;
+    const countEls = document.querySelectorAll<HTMLElement>('.cart-count');
+    countEls.forEach((el) => {
+      window.gsap.timeline()
+        .to(el, { scale: 1.4, duration: 0.15, ease: 'power2.out' })
+        .to(el, { scale: 1.0, duration: 0.3, ease: 'back.out(3)' });
+    });
+  }
+
+  /* Open / close the cart drawer. */
+  function openCart(): void {
+    const drawer = document.getElementById('cart-drawer');
+    const overlay = document.getElementById('cart-overlay');
+    if (!drawer || !overlay) return;
+
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    if (typeof window.gsap !== 'undefined') {
+      window.gsap.fromTo(drawer, { x: '100%' }, { x: '0%', duration: 0.4, ease: 'power3.out' });
+      window.gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' });
+    } else {
+      drawer.classList.add('is-open');
+      overlay.classList.add('is-open');
+    }
+  }
+
+  function closeCart(): void {
+    const drawer = document.getElementById('cart-drawer');
+    const overlay = document.getElementById('cart-overlay');
+    if (!drawer || !overlay) return;
+
+    document.body.style.overflow = '';
+
+    if (typeof window.gsap !== 'undefined') {
+      window.gsap.to(drawer, { x: '100%', duration: 0.35, ease: 'power3.in' });
+      window.gsap.to(overlay, {
+        opacity: 0,
+        duration: 0.25,
+        ease: 'power2.out',
+        onComplete: () => {
+          overlay.classList.remove('is-open');
+          overlay.setAttribute('aria-hidden', 'true');
+          drawer.setAttribute('aria-hidden', 'true');
+        },
+      });
+    } else {
+      drawer.classList.remove('is-open');
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  /* Bind all cart interactions. */
+  function initCart(): void {
+    /* Cart toggle buttons. */
+    document.querySelectorAll<HTMLElement>('[data-cart-toggle]').forEach((btn) => {
+      if (btn.dataset.cartBound === 'true') return;
+      btn.dataset.cartBound = 'true';
+      btn.addEventListener('click', openCart);
+    });
+
+    /* Cart close buttons. */
+    document.querySelectorAll<HTMLElement>('[data-cart-close], [data-cart-overlay]').forEach((el) => {
+      if (el.dataset.cartBound === 'true') return;
+      el.dataset.cartBound = 'true';
+      el.addEventListener('click', closeCart);
+    });
+
+    /* "Add to Cart" buttons. */
+    document.querySelectorAll<HTMLButtonElement>('[data-add-to-cart]').forEach((btn) => {
+      if (btn.dataset.cartBound === 'true') return;
+      btn.dataset.cartBound = 'true';
+      btn.addEventListener('click', () => {
+        const slug  = btn.dataset.slug  ?? '';
+        const name  = btn.dataset.name  ?? '';
+        const price = parseInt(btn.dataset.price ?? '0', 10);
+        addToCart(slug, name, price);
+        openCart();
+      });
+    });
+
+    /* Item remove buttons (delegated). */
+    const container = document.getElementById('cart-items-container');
+    if (container && container.dataset.bound !== 'true') {
+      container.dataset.bound = 'true';
+      container.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-remove]');
+        if (!btn) return;
+        removeFromCart(btn.dataset.remove ?? '');
+      });
+    }
+  }
+
+  /* Expose addToCart for inline product buttons. */
+  (window as unknown as Record<string, unknown>).norenAddToCart = addToCart;
+
+  document.addEventListener('astro:page-load', initCart);
+  initCart();
+</script>
